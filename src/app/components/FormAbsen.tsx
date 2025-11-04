@@ -19,70 +19,107 @@ export default function FormAbsen() {
           Isi Kehadiran Anda
         </h2>
 
-        <form className="space-y-6">
-          <input
-            type="text"
-            placeholder="Nama Lengkap"
-            className="w-full rounded-full border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
-          />
+      <form
+      className="space-y-6"
+      onSubmit={async (e) => {
+        e.preventDefault();
 
-          <input
-            type="email"
-            placeholder="Email"
-            className="w-full rounded-full border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
-          />
+        const form = e.target as HTMLFormElement;
+        const nama = (form[0] as HTMLInputElement).value;
+        const email = (form[1] as HTMLInputElement).value;
+        const pesan = (form[2] as HTMLTextAreaElement).value;
 
-          <textarea
-            placeholder="Ucapan untuk pengantin..."
-            rows="4"
-            className="w-full rounded-2xl border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
-          ></textarea>
+        if (!nama || !email) {
+          alert("Nama dan email wajib diisi!");
+          return;
+        }
 
-          <div className="text-center text-gray-700 dark:text-gray-300 font-medium">
-            Apakah Anda akan hadir di acara pernikahan kami?
-          </div>
+        // Kirim ke API Laravel
+        const res = await fetch("http://127.0.0.1:8000/api/guests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nama: nama,
+            email: email,
+            pesan: pesan,
+            alamat: "Depok", // kamu bisa ganti agar ambil dari input lain
+            hadir: kehadiran === "ya",
+          }),
+        });
 
-          <div className="flex justify-center gap-4">
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setKehadiran("ya")}
-              className={`px-8 py-2 rounded-full border border-gray-400 bg-gray-100 dark:bg-gray-700 dark:border-gray-600 
-              hover:bg-gray-200 dark:hover:bg-gray-600 ${
-                kehadiran === "ya"
-                  ? "bg-green-500 text-white dark:bg-green-600"
-                  : ""
-              }`}
-            >
-              Ya
-            </motion.button>
+        if (res.ok) {
+          alert("Terima kasih, data kehadiran Anda berhasil dikirim!");
+          form.reset();
+          setKehadiran(null);
+        } else {
+          alert("Terjadi kesalahan saat mengirim data!");
+        }
+      }}
+    >
+      <input
+        type="text"
+        placeholder="Nama Lengkap"
+        className="w-full rounded-full border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
+      />
 
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setKehadiran("tidak")}
-              className={`px-8 py-2 rounded-full border border-gray-400 bg-gray-100 dark:bg-gray-700 dark:border-gray-600 
-              hover:bg-gray-200 dark:hover:bg-gray-600 ${
-                kehadiran === "tidak"
-                  ? "bg-red-500 text-white dark:bg-red-600"
-                  : ""
-              }`}
-            >
-              Tidak
-            </motion.button>
-          </div>
+      <input
+        type="email"
+        placeholder="Email"
+        className="w-full rounded-full border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
+      />
 
-          <motion.button
-            whileHover={{ scale: 1.02, opacity: 0.9 }}
-            whileTap={{ scale: 0.98 }}
-            type="submit"
-            className="w-full mt-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 py-3 rounded-full font-semibold"
-          >
-            Kirim
-          </motion.button>
-        </form>
+      <textarea
+        placeholder="Ucapan untuk pengantin..."
+        rows={4}
+        className="w-full rounded-2xl border border-gray-300 dark:border-gray-600 px-6 py-3 focus:outline-none focus:ring focus:ring-gray-300 dark:bg-gray-700 dark:text-white"
+      ></textarea>
+
+      <div className="text-center text-gray-700 dark:text-gray-300 font-medium">
+        Apakah Anda akan hadir di acara pernikahan kami?
+      </div>
+
+      <div className="flex justify-center gap-4">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setKehadiran("ya")}
+          className={`px-8 py-2 rounded-full border border-gray-400 bg-gray-100 dark:bg-gray-700 dark:border-gray-600 
+            hover:bg-gray-200 dark:hover:bg-gray-600 ${
+              kehadiran === "ya"
+                ? "bg-green-500 text-white dark:bg-green-600"
+                : ""
+            }`}
+        >
+          Ya
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setKehadiran("tidak")}
+          className={`px-8 py-2 rounded-full border border-gray-400 bg-gray-100 dark:bg-gray-700 dark:border-gray-600 
+            hover:bg-gray-200 dark:hover:bg-gray-600 ${
+              kehadiran === "tidak"
+                ? "bg-red-500 text-white dark:bg-red-600"
+                : ""
+            }`}
+        >
+          Tidak
+        </motion.button>
+      </div>
+
+      <motion.button
+        whileHover={{ scale: 1.02, opacity: 0.9 }}
+        whileTap={{ scale: 0.98 }}
+        type="submit"
+        className="w-full mt-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 py-3 rounded-full font-semibold"
+      >
+        Kirim
+      </motion.button>
+    </form>
+
       </div>
     </motion.section>
   );
